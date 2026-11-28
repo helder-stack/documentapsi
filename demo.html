@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de Declaração Psicológica grátis | Documenta Psi</title>
+<meta name="description" content="Gere uma declaração psicológica de comparecimento ou acompanhamento conforme a Resolução CFP 06/2019, grátis e sem cadastro. Verificador avisa se houver sintoma na declaração.">
+<style>
+:root{
+  --ink:#1d2b33; --muted:#5d6b73; --line:#dfe3e1; --bg:#f6f4ef; --card:#ffffff;
+  --brand:#1f4e5f; --brand2:#2e6b80; --accent:#c26a35; --ok:#2f7d4f; --warn:#b07a12; --err:#b23b3b;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand2)}
+header.top{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--brand);color:#fff;position:sticky;top:0;z-index:5}
+header.top .logo{font-weight:700;font-size:18px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+header.top .logo svg{flex:none}
+header.top nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+header.top nav button{background:transparent;border:0;color:#d9e8ee;padding:8px 12px;border-radius:8px;cursor:pointer}
+header.top nav button.on,header.top nav button:hover{background:rgba(255,255,255,.14);color:#fff}
+.badge-demo{background:var(--accent);color:#fff;font-size:12px;padding:2px 8px;border-radius:99px;font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:20px}
+.view{display:none}.view.on{display:block}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:19px;margin:22px 0 8px}h3{font-size:16px;margin:16px 0 6px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.doccard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,box-shadow .15s}
+.doccard:hover{border-color:var(--brand2);box-shadow:0 2px 10px rgba(31,78,95,.08)}
+.doccard b{font-size:15px}.doccard span{color:var(--muted);font-size:13px}
+.doccard .tag{align-self:flex-start;font-size:11px;font-weight:600;color:var(--brand);background:#e6f0f3;padding:1px 8px;border-radius:99px}
+.doccard.locked{opacity:.6}
+.doccard.locked .tag{background:#f3e7de;color:var(--accent)}
+.group-title{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:22px 0 8px;font-weight:600}
+.editor{display:grid;grid-template-columns:minmax(330px,430px) 1fr;gap:18px;align-items:start}
+@media (max-width:900px){.editor{grid-template-columns:1fr}}
+.form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto}
+.form h2{margin-top:0}
+.field{margin:0 0 12px}
+.field label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+.field label .req{color:var(--err)}
+.field .hint{font-size:12px;color:var(--muted);margin-top:3px}
+.field input[type=text],.field input[type=date],.field input[type=time],.field input[type=number],.field select,.field textarea{width:100%;padding:8px 10px;border:1px solid #cfd6d3;border-radius:8px;background:#fff}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #a9cbd6;border-color:var(--brand2)}
+.field.chk label{display:flex;gap:8px;align-items:flex-start;font-weight:500}
+.sect{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--brand);font-weight:700;margin:18px 0 8px;border-top:1px solid var(--line);padding-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--brand);background:var(--brand);color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--brand2)}
+.btn.ghost{background:#fff;color:var(--brand)}
+.btn.ghost:hover{background:#eef4f6}
+.btn.acc{background:var(--accent);border-color:var(--accent)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.checks{margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.chkmsg{padding:8px 12px;border-radius:8px;font-size:13px;border-left:4px solid}
+.chkmsg.erro{background:#fbeeee;border-color:var(--err)}
+.chkmsg.aviso{background:#fdf6e6;border-color:var(--warn)}
+.chkmsg.ok{background:#eaf5ee;border-color:var(--ok)}
+.paperwrap{background:#e9e6df;border-radius:var(--r);padding:22px;overflow:auto}
+.sheet{background:#fff;width:210mm;min-height:297mm;margin:0 auto;padding:22mm 20mm 24mm;box-shadow:0 2px 18px rgba(0,0,0,.12);font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.55;color:#111}
+.sheet .dh{border-bottom:1.5px solid #333;padding-bottom:8px;margin-bottom:22px;display:flex;gap:14px;align-items:center}
+.sheet .dh img{max-height:56px;max-width:120px}
+.sheet .dh .n{font-size:14pt;font-weight:700}
+.sheet .dh .c{font-size:9.5pt;color:#333}
+.sheet h1.dt{text-align:center;font-size:14pt;letter-spacing:1px;text-transform:uppercase;margin:6px 0 22px}
+.sheet h2{font-size:12pt;margin:16px 0 6px;text-transform:uppercase}
+.sheet p{margin:0 0 10px;text-align:justify}
+.sheet .fecho{margin-top:28px}
+.sheet .ass{margin-top:46px;text-align:center}
+.sheet .ass .ln{display:inline-block;border-top:1px solid #111;padding-top:4px;min-width:280px}
+.sheet .ass2{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:46px;text-align:center}
+.sheet .ass2 .ln{border-top:1px solid #111;padding-top:4px;font-size:10.5pt}
+.sheet .atx{text-align:justify}
+.sheet .dash{letter-spacing:1px}
+.sheet table{width:100%;border-collapse:collapse;font-size:10.5pt}
+.sheet td,.sheet th{border:1px solid #555;padding:6px;vertical-align:top;text-align:left}
+.sheet .box{border:1px solid #555;min-height:150px;margin-bottom:10px;padding:6px;font-size:10pt}
+.sheet .note{font-size:9.5pt;color:#333}
+.sheet ol.cl{padding-left:0;list-style:none;counter-reset:c}
+.sheet ol.cl>li{counter-increment:c;margin-bottom:10px;text-align:justify}
+.sheet ol.cl>li::before{content:"Cláusula " counter(c) "ª — ";font-weight:700}
+.sheet .refs{font-size:10pt}
+.sheet .formline{border-bottom:1px solid #777;min-height:26px;margin-bottom:6px;font-size:10.5pt;padding-top:6px}
+.sheet .pb{page-break-before:always;break-before:page}
+mark.ph{background:#fff1b8;color:#6b5300;padding:0 3px;border-radius:3px;font-family:system-ui,sans-serif;font-size:10pt}
+.lock{padding:40px;text-align:center}
+.calc{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:18px}
+@media (max-width:900px){.calc{grid-template-columns:1fr}}
+.kpi{font-size:34px;font-weight:700;color:var(--brand)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.tbl td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.guide details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:8px}
+.guide summary{cursor:pointer;font-weight:600}
+.guide p,.guide li{color:#2a3a42}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin:30px 0 10px}
+.cta{background:#fff7f1;border:1px solid #efd3bf;border-radius:var(--r);padding:16px;margin:14px 0}
+@page{size:A4;margin:20mm 18mm 22mm;@bottom-center{content:"Página " counter(page) " de " counter(pages);font:9pt Georgia,serif;color:#444}}
+@page tec{size:A4;margin:20mm 18mm 22mm;@bottom-center{content:none}@bottom-left{content:"Rubrica: ____________";font:9pt Georgia,serif;color:#444}@bottom-right{content:"Página " counter(page) " de " counter(pages);font:9pt Georgia,serif;color:#444}}
+@media print{
+  html,body{background:#fff}
+  header.top,.form,.toolbar,.checks,.noprint,.foot,.toast,.view:not(#v-editor){display:none!important}
+  main{padding:0;max-width:none}
+  .editor{display:block}
+  .paperwrap{background:none;padding:0}
+  .sheet{box-shadow:none;width:auto;min-height:0;padding:0;margin:0}
+  .sheet.tec{page:tec}
+  mark.ph{background:none;color:#000;border:1px dashed #999}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="20" height="26" rx="3" fill="#fff" opacity=".95"/><path d="M10 11h10M10 16h10M10 21h6" stroke="#1f4e5f" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="23" r="6" fill="#c26a35"/><path d="M21.5 23l1.8 1.8 3.3-3.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    Documenta Psi <span id="demoBadge" class="badge-demo" hidden>DEMO</span>
+  </div>
+  <nav>
+    <button data-v="home" class="on">Documentos</button>
+    <button data-v="prof">Meus dados</button>
+    <button data-v="calc">Valor da sessão</button>
+    <button data-v="guia">Guia rápido</button>
+  </nav>
+</header>
+<main>
+  <!-- HOME -->
+  <section class="view on" id="v-home">
+    <h1>O que você precisa emitir hoje?</h1>
+    <p class="sub">Escolha o documento. A estrutura segue a Resolução CFP nº 06/2019 e o verificador avisa o que falta antes de imprimir. <a href="#" data-go="prof">Preencha seus dados profissionais</a> uma vez e eles entram automaticamente em todos os documentos.</p>
+    <div id="profWarn" class="cta noprint" hidden>Seus dados profissionais ainda não foram preenchidos. <button class="btn ghost" data-go="prof">Preencher agora</button></div>
+    <div id="docList"></div>
+  </section>
+
+  <!-- PROF -->
+  <section class="view" id="v-prof">
+    <h1>Meus dados profissionais</h1>
+    <p class="sub">Ficam salvos apenas neste navegador, neste computador. Dados de pacientes <b>nunca</b> são salvos pelo Documenta Psi.</p>
+    <div class="card" style="max-width:720px">
+      <div id="profForm"></div>
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn" id="saveProf">Salvar meus dados</button>
+        <button class="btn ghost" id="expProf">Exportar backup (.json)</button>
+        <label class="btn ghost" style="cursor:pointer">Importar backup<input type="file" id="impProf" accept=".json" hidden></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDITOR -->
+  <section class="view" id="v-editor">
+    <div class="editor">
+      <div class="form" id="form"></div>
+      <div>
+        <div class="toolbar">
+          <button class="btn" id="bPrint">Imprimir / Salvar PDF</button>
+          <button class="btn ghost" id="bWord">Baixar Word (.doc)</button>
+          <button class="btn ghost" id="bCopy">Copiar texto</button>
+          <button class="btn ghost" id="bProto" hidden>Gerar protocolo de entrega</button>
+          <button class="btn ghost" id="bEx">Preencher exemplo</button>
+          <button class="btn ghost" id="bClear">Limpar</button>
+        </div>
+        <div class="checks" id="checks"></div>
+        <div class="paperwrap"><div class="sheet" id="sheet"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALC -->
+  <section class="view" id="v-calc">
+    <h1>Quanto cobrar por sessão?</h1>
+    <p class="sub">Calcule o valor mínimo da sessão a partir da renda que você precisa, dos seus custos e das faltas e férias, que quase sempre ficam de fora da conta.</p>
+    <div class="calc">
+      <div class="card" id="calcForm"></div>
+      <div class="card">
+        <div style="color:var(--muted)">Valor mínimo por sessão</div>
+        <div class="kpi" id="kPreco">—</div>
+        <table class="tbl" id="calcTbl"></table>
+        <p class="hint" style="font-size:12px;color:var(--muted);margin-top:12px">Estimativa para planejamento, não é cálculo tributário. Confirme a alíquota real com sua contabilidade: pessoa física recolhe pelo Carnê-Leão; pessoa jurídica, normalmente pelo Simples Nacional.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIA -->
+  <section class="view guide" id="v-guia">
+    <h1>Guia rápido dos documentos</h1>
+    <p class="sub">Resumo prático, em linguagem própria, das normas mais usadas no dia a dia. Em caso de dúvida, consulte sempre o texto integral da norma e a Comissão de Orientação do seu CRP.</p>
+    <div id="guia"></div>
+  </section>
+
+  <p class="foot">Documenta Psi v1.0 · Os modelos são ponto de partida: a responsabilidade técnica e ética pelo conteúdo de cada documento é da(o) psicóloga(o) que o assina. Não é assessoria jurídica. Normas de referência conferidas em novembro de 2026.</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ===== EDIÇÃO: "full" (produto pago) ou "demo" (versão gratuita) ===== */
+const EDITION = "demo";
+const BUY_URL = "https://pay.hotmart.com/SEU-LINK-AQUI";
+const DEMO_DOCS = ["declaracao","cadastro"];
+
+/* ===== utilidades ===== */
+const $ = s => document.querySelector(s);
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ph = lbl => `<mark class="ph">[${esc(lbl)}]</mark>`;
+const v = (val,lbl) => (val && String(val).trim()) ? esc(String(val).trim()) : ph(lbl);
+function fmtDate(iso,lbl="data"){ if(!iso) return ph(lbl); const [y,m,d]=iso.split("-").map(Number); if(!y) return ph(lbl); return `${d} de ${MESES[m-1]} de ${y}`; }
+function fmtHora(t,lbl){ if(!t) return ph(lbl); const [h,m]=t.split(":"); return `${parseInt(h,10)}h${m&&m!=="00"?m:""}`; }
+function fmtDateShort(iso,lbl="data"){ if(!iso) return ph(lbl); const [y,m,d]=iso.split("-"); return `${d}/${m}/${y}`; }
+function paras(txt,lbl){ if(!txt||!txt.trim()) return `<p>${ph(lbl)}</p>`; return txt.trim().split(/\n\s*\n|\n/).map(t=>`<p>${esc(t)}</p>`).join(""); }
+function brl(n){ return isFinite(n)? n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}) : "—"; }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),2200); }
+const has = s => !!(s && String(s).trim());
+
+/* ===== dados profissionais ===== */
+const PROF_KEY="documentapsi.prof.v1";
+const PROF_FIELDS=[
+  {id:"nome",label:"Nome completo ou nome social",type:"text",req:1},
+  {id:"tratamento",label:"Como assinar",type:"select",options:["Psicóloga","Psicólogo","Psicóloga(o)"]},
+  {id:"crp",label:"Inscrição no CRP",type:"text",req:1,hint:"Ex.: 06/123456"},
+  {id:"doc",label:"CPF ou CNPJ (para contrato)",type:"text"},
+  {id:"titulacao",label:"Titulação / especialidade",type:"text",hint:"Obrigatória no Parecer Psicológico. Ex.: Especialista em Psicologia Clínica (CFP)"},
+  {id:"telefone",label:"Telefone / WhatsApp",type:"text"},
+  {id:"email",label:"E-mail",type:"text"},
+  {id:"endereco",label:"Endereço profissional",type:"text"},
+  {id:"cidade",label:"Cidade (usada no local e data)",type:"text",req:1,hint:"Ex.: Campinas/SP"},
+  {id:"regime",label:"Como você recebe",type:"select",options:["Pessoa física (recibo pelo Receita Saúde)","Pessoa jurídica (nota fiscal de serviço - NFS-e)"]},
+  {id:"logo",label:"Logotipo (opcional)",type:"file"}
+];
+let PROF = {};
+try{ PROF = JSON.parse(localStorage.getItem(PROF_KEY)||"{}"); }catch(e){ PROF={}; }
+const P = k => PROF[k]||"";
+const trat = () => P("tratamento")||"Psicóloga(o)";
+
+/* ===== blocos comuns ===== */
+function head(){
+  const logo = P("logo")?`<img src="${P("logo")}" alt="">`:"";
+  const cont=[P("telefone"),P("email"),P("endereco")].filter(Boolean).map(esc).join(" · ");
+  return `<div class="dh">${logo}<div><div class="n">${v(P("nome"),"seu nome — preencha em Meus dados")}</div><div class="c">${esc(trat())} · CRP ${v(P("crp"),"CRP")}${cont?"<br>"+cont:""}</div></div></div>`;
+}
+const title = t => `<h1 class="dt">${t}</h1>`;
+function fecho(d){ return `<p class="fecho">${v(P("cidade"),"cidade")}, ${fmtDate(d.dataEmissao,"data de emissão")}.</p>`; }
+function assin(extra=""){ return `<div class="ass"><span class="ln">${v(P("nome"),"seu nome")}<br>${esc(trat())} — CRP ${v(P("crp"),"CRP")}${extra}</span></div>`; }
+function validadeP(d){ return has(d.validade)?`<p>${esc(d.validade.trim())}</p>`:`<p>${ph("prazo de validade do conteúdo deste documento (Art. 17)")}</p>`; }
+function ressalva(d,txt){ return d.ressalva?`<p class="note">${txt}</p>`:""; }
+const FDATA = {id:"dataEmissao",label:"Data de emissão",type:"date",req:1,def:today};
+const FVAL = {id:"validade",label:"Prazo de validade (último parágrafo)",type:"textarea",req:1,rows:2,hint:"Art. 17: o prazo de validade do conteúdo deve constar no último parágrafo. Ex.: \"Este documento tem validade de 90 dias, considerando a natureza dinâmica dos processos psicológicos.\""};
+const FSOL = [{id:"solicitanteTipo",label:"Quem solicitou",type:"select",req:1,options:["a própria pessoa atendida","responsável legal","Poder Judiciário","empresa","instituição pública","instituição privada","outro interessado"]},{id:"solicitanteNome",label:"Nome do solicitante",type:"text",hint:"Ex.: nome da empresa, vara, escola. Deixe em branco se for a própria pessoa."}];
+const solTxt = d => esc(d.solicitanteTipo||"")+(has(d.solicitanteNome)?` — ${esc(d.solicitanteNome)}`:"");
+
+const SINTOMAS = ["ansied","depress","transtorno","sintoma","crise","pânico","panico","tdah","autis","tea ","cid","diagnós","diagnos","luto","estresse","stress","burnout","trauma","bipolar","suicid","surto","fobia","compuls","toc","esquizo","psicose","borderline","ideação","insônia","insonia","choro"];
+function scanSintomas(txt){ const words=(txt||"").split(/[\s,.;:()\/]+/).filter(Boolean); return [...new Set(words.filter(w=>{ const lw=w.toLowerCase(); return SINTOMAS.some(st=>{ st=st.trim(); return st.length<=4? lw===st : lw.startsWith(st); }); }))]; }
+function req(doc,d){ return doc.fields.filter(f=>f.req && f.type!=="sect" && !(f.showIf && !f.showIf(d)) && !has(d[f.id])).map(f=>({level:"aviso",msg:`Campo não preenchido: ${f.label}.`})); }
+function noCID(d,ids){ const t=ids.map(i=>d[i]||"").join(" "); return /\bcid[\s-]?\d|\bcid\b|\bF\d{2}(\.\d)?\b/i.test(t)?[{level:"erro",msg:"Foi encontrada menção a CID. A Res. 06/2019 só prevê CID no Atestado Psicológico; avalie remover."}]:[]; }
+
+/* ===== DOCUMENTOS ===== */
+const DOCS = {};
+function D(id,o){ o.id=id; DOCS[id]=o; }
+
+D("declaracao",{group:"Documentos psicológicos (Res. CFP 06/2019)",title:"Declaração",desc:"Comparecimento ou acompanhamento, sem sintomas nem estados psicológicos.",
+fields:[
+ {id:"tipo",label:"Tipo",type:"select",req:1,options:["Comparecimento a atendimento","Acompanhamento psicológico em curso"]},
+ {id:"pessoa",label:"Nome completo ou nome social da pessoa atendida",type:"text",req:1},
+ {id:"acompanhante",label:"Acompanhante (se a declaração também for para ele/ela)",type:"text",hint:"Ex.: mãe, Maria da Silva"},
+ {id:"finalidade",label:"Finalidade",type:"text",req:1,def:"apresentação ao empregador",hint:"Ex.: apresentação ao empregador, à instituição de ensino. Não registre motivos clínicos."},
+ {id:"modalidade",label:"Modalidade",type:"select",options:["presencial","on-line (mediado por TDIC)"]},
+ {id:"data",label:"Data do atendimento",type:"date",showIf:d=>d.tipo!=="Acompanhamento psicológico em curso"},
+ {id:"hi",label:"Horário de início",type:"time",showIf:d=>d.tipo!=="Acompanhamento psicológico em curso"},
+ {id:"hf",label:"Horário de término",type:"time",showIf:d=>d.tipo!=="Acompanhamento psicológico em curso"},
+ {id:"inicio",label:"Início do acompanhamento",type:"date",showIf:d=>d.tipo==="Acompanhamento psicológico em curso"},
+ {id:"freq",label:"Dias, horários e duração",type:"text",showIf:d=>d.tipo==="Acompanhamento psicológico em curso",hint:"Ex.: semanal, às terças-feiras, das 18h às 18h50"},
+ FDATA],
+render(d){
+  const local = (d.modalidade||"presencial").startsWith("on")?"na modalidade on-line":"na modalidade presencial"+(P("endereco")?`, em ${esc(P("endereco"))}`:"");
+  const acomp = has(d.acompanhante)?`, na companhia de ${esc(d.acompanhante)},`:"";
+  let corpo;
+  if(d.tipo==="Acompanhamento psicológico em curso"){
+    corpo=`Declaro, para fins de ${v(d.finalidade,"finalidade")}, que ${v(d.pessoa,"nome da pessoa atendida")}${acomp} encontra-se em acompanhamento psicológico ${local}, sob minha responsabilidade, desde ${fmtDate(d.inicio,"data de início")}, com a seguinte frequência: ${v(d.freq,"dias, horários e duração")}.`;
+  } else {
+    corpo=`Declaro, para fins de ${v(d.finalidade,"finalidade")}, que ${v(d.pessoa,"nome da pessoa atendida")}${acomp} compareceu a atendimento psicológico ${local}, no dia ${fmtDate(d.data,"data do atendimento")}, no horário das ${fmtHora(d.hi,"início")} às ${fmtHora(d.hf,"término")}.`;
+  }
+  return head()+title("Declaração")+`<p>${corpo}</p>`+fecho(d)+assin();
+},
+check(d){ const r=req(this,d); const s=scanSintomas([d.finalidade,d.freq,d.acompanhante].join(" "));
+  if(s.length) r.unshift({level:"erro",msg:`Possível registro de sintoma ou estado psicológico ("${s.join('", "')}"). O Art. 9º, §1º da Res. 06/2019 veda isso na declaração. Se for preciso informar condição psicológica, o documento adequado é o Atestado Psicológico.`});
+  return r; }
+});
+
+D("atestado",{group:"Documentos psicológicos (Res. CFP 06/2019)",title:"Atestado Psicológico",desc:"Certifica condição psicológica com base em avaliação. Texto corrido, sem parágrafos.",tec:1,
+fields:[
+ {id:"pessoa",label:"Nome completo ou nome social da pessoa atendida",type:"text",req:1},
+ {id:"socio",label:"Dados sociodemográficos (quando necessário)",type:"text",hint:"Ex.: 34 anos, CPF 000.000.000-00"},
+ ...FSOL,
+ {id:"finalidade",label:"Finalidade",type:"select",req:1,options:["justificar faltas e/ou impedimentos","justificar aptidão ou inaptidão para atividade específica, após avaliação psicológica","solicitar afastamento e/ou dispensa"]},
+ {id:"cond",label:"Descrição das condições psicológicas",type:"textarea",req:1,hint:"Somente o que foi verificado na avaliação e o que responde à finalidade. Será convertido em texto corrido."},
+ {id:"periodo",label:"Período de afastamento/dispensa (se for o caso)",type:"text",hint:"Ex.: 5 (cinco) dias, de 02/12/2026 a 06/12/2026"},
+ {id:"cid",label:"CID ou outra classificação (facultativo)",type:"text",hint:"Use apenas quando justificadamente necessário."},
+ FVAL,
+ {id:"ressalva",label:"Incluir ressalva de uso (facultativa, Art. 10, §7º)",type:"checkbox"},
+ FDATA],
+render(d){
+  const cond=(d.cond||"").replace(/\s*\n+\s*/g," ").trim();
+  let t=`Atesto, para fins de ${v(d.finalidade,"finalidade")}, a pedido de ${has(d.solicitanteTipo)?solTxt(d):ph("solicitante")}, que ${v(d.pessoa,"nome da pessoa atendida")}${has(d.socio)?`, ${esc(d.socio)},`:""} ${cond?esc(cond):ph("descrição das condições psicológicas")}`;
+  if(has(d.cid)) t+=` (${esc(d.cid)})`;
+  if(has(d.periodo)) t+=`, necessitando de afastamento/dispensa pelo período de ${esc(d.periodo)}`;
+  t=t.replace(/[.\s]+$/,"")+". ";
+  if(d.ressalva) t+="Este atestado tem caráter sigiloso, trata-se de documento extrajudicial e não deve ser utilizado para fins diferentes do indicado. ";
+  t+= has(d.validade)? esc(d.validade.replace(/\s*\n+\s*/g," ").trim()) : ph("prazo de validade (Art. 17)");
+  return head()+title("Atestado Psicológico")+`<p class="atx">${t} <span class="dash">————————————</span></p>`+fecho(d)+assin();
+},
+check(d){ const r=req(this,d);
+  if(/\n/.test(d.cond||"")) r.push({level:"ok",msg:"As quebras de linha foram convertidas em texto corrido, como exige o Art. 10, §5º."});
+  r.push({level:"aviso",msg:"Lembrete: o atestado deve se fundamentar no registro documental (Res. CFP 01/2009) e só atesta o que foi verificado na avaliação."});
+  return r; }
+});
+
+function relFields(extra=[]){ return [
+ {type:"sect",label:"1. Identificação"},
+ {id:"pessoa",label:"Pessoa ou instituição atendida",type:"text",req:1},
+ ...FSOL,
+ {id:"finalidade",label:"Finalidade",type:"text",req:1,hint:"Ex.: subsidiar a escola no planejamento pedagógico"},
+ ...extra,
+ {type:"sect",label:"2. Descrição da demanda"},
+ {id:"demanda",label:"O que motivou a busca, quem forneceu as informações e quais demandas levaram à solicitação",type:"textarea",req:1},
+ {type:"sect",label:"3. Procedimento"},
+ {id:"proc",label:"Recursos e técnicas utilizados e raciocínio que justifica o processo",type:"textarea",req:1},
+ {id:"ouvidos",label:"Pessoas ouvidas",type:"text",hint:"Ex.: a própria pessoa, a mãe, a coordenadora pedagógica"},
+ {id:"encontros",label:"Número de encontros e duração",type:"text",req:1,hint:"Ex.: 12 sessões de 50 minutos, entre agosto e novembro de 2026"},
+ {id:"ref",label:"Referencial teórico-metodológico",type:"text",req:1,hint:"Ex.: Terapia Cognitivo-Comportamental"},
+ {type:"sect",label:"4. Análise"},
+ {id:"analise",label:"Análise",type:"textarea",req:1,hint:"Narrativa analítica, sem transcrição de sessões, apenas o necessário, com fundamentação."},
+ {type:"sect",label:"5. Conclusão"},
+ {id:"conclusao",label:"Conclusão, encaminhamentos e recomendações",type:"textarea",req:1},
+ FVAL,
+ {id:"devolutiva",label:"Data da entrevista devolutiva",type:"date",hint:"Art. 18: obrigatória ao menos uma devolutiva para relatório e laudo."},
+ {id:"semDevol",label:"Se não foi possível realizar a devolutiva, explique o motivo",type:"textarea",rows:2},
+ {id:"ressalva",label:"Incluir ressalva de uso (facultativa)",type:"checkbox"},
+ FDATA]; }
+function relBody(d,{multi=false,laudo=false}={}){
+  let h=`<h2>1. Identificação</h2><p><b>Pessoa/instituição atendida:</b> ${v(d.pessoa,"pessoa ou instituição atendida")}<br><b>Solicitante:</b> ${has(d.solicitanteTipo)?solTxt(d):ph("solicitante")}<br><b>Finalidade:</b> ${v(d.finalidade,"finalidade")}<br>`;
+  if(multi){ h+=`<b>Profissionais responsáveis:</b><br>${(d.profs||"").trim()?esc(d.profs).replace(/\n/g,"<br>"):ph("nome, categoria e registro de cada profissional")}`; }
+  else h+=`<b>Autor(a):</b> ${v(P("nome"),"seu nome")}, ${esc(trat())}, CRP ${v(P("crp"),"CRP")}`;
+  h+=`</p><h2>2. Descrição da demanda</h2>${paras(d.demanda,"descrição da demanda")}`;
+  h+=`<h2>3. Procedimento</h2>${paras(d.proc,"procedimentos e raciocínio técnico")}`;
+  if(laudo) h+=`<p><b>Instrumentos de avaliação utilizados:</b> ${v(d.instrumentos,"instrumentos")}</p>`;
+  h+=`<p><b>Pessoas ouvidas:</b> ${v(d.ouvidos,"pessoas ouvidas")}. <b>Encontros:</b> ${v(d.encontros,"número de encontros e duração")}. <b>Referencial teórico-metodológico:</b> ${v(d.ref,"referencial")}.</p>`;
+  h+=`<h2>4. Análise</h2>`;
+  if(multi){ h+=`<h3 style="font-size:11.5pt;margin:8px 0 4px">${esc(P("nome")||"Psicologia")} — Psicologia</h3>${paras(d.analise,"análise da Psicologia")}`; if(has(d.analiseOutros)) h+=paras(d.analiseOutros,""); }
+  else h+=paras(d.analise,"análise");
+  h+=`<h2>5. Conclusão</h2>${paras(d.conclusao,"conclusão")}`;
+  if(laudo){ h+=`<h2>6. Referências</h2><div class="refs">${paras(d.refs,"referências bibliográficas (obrigatórias no laudo)")}</div>`; }
+  h+=ressalva(d,"Este documento foi entregue em entrevista devolutiva. Seu uso para finalidade diversa da indicada é de responsabilidade de quem o recebe; trata-se de documento de caráter sigiloso e extrajudicial.");
+  h+=validadeP(d);
+  return h;
+}
+function relChecks(doc,d){ const r=req(doc,d);
+  if(!has(d.devolutiva)&&!has(d.semDevol)) r.unshift({level:"erro",msg:"Informe a data da entrevista devolutiva ou o motivo de não ter sido possível realizá-la (Art. 18)."});
+  return r.concat(noCID(d,["demanda","proc","analise","conclusao"])); }
+
+D("relatorio",{group:"Documentos psicológicos (Res. CFP 06/2019)",title:"Relatório Psicológico",desc:"Comunica a atuação profissional. Não tem finalidade diagnóstica. 5 itens.",tec:1,proto:1,
+fields:relFields(),
+render(d){ return head()+title("Relatório Psicológico")+relBody(d)+fecho(d)+assin(); },
+check(d){ return relChecks(this,d); }});
+
+D("relmulti",{group:"Documentos psicológicos (Res. CFP 06/2019)",title:"Relatório Multiprofissional",desc:"Produzido com outros profissionais. Análise separada por profissional.",tec:1,proto:1,
+fields:(()=>{ const f=relFields([{id:"profs",label:"Profissionais (um por linha: nome — categoria — registro)",type:"textarea",req:1,rows:3}]); const i=f.findIndex(x=>x.id==="analise"); f.splice(i+1,0,{id:"analiseOutros",label:"Análise dos demais profissionais (cada um com subtítulo: nome — categoria)",type:"textarea"}); return f; })(),
+render(d){ return head()+title("Relatório Multiprofissional")+relBody(d,{multi:true})+fecho(d)+`<div class="ass2"><div class="ln">${v(P("nome"),"seu nome")}<br>${esc(trat())} — CRP ${v(P("crp"),"CRP")}</div><div class="ln">Demais profissionais<br>(nome, categoria e registro)</div></div>`; },
+check(d){ const r=relChecks(this,d); r.push({level:"aviso",msg:"Procedimentos privativos da Psicologia devem ficar separados dos demais, e o relatório multiprofissional não dispensa o seu registro documental (Art. 12)."}); return r; }});
+
+D("laudo",{group:"Documentos psicológicos (Res. CFP 06/2019)",title:"Laudo Psicológico",desc:"Resultado de avaliação psicológica. 6 itens, com referências obrigatórias.",tec:1,proto:1,
+fields:(()=>{ const f=relFields(); const i=f.findIndex(x=>x.id==="ouvidos"); f.splice(i,0,{id:"instrumentos",label:"Instrumentos de avaliação utilizados",type:"textarea",req:1,rows:3,hint:"Testes com parecer favorável no SATEPSI, entrevistas, observações. Siga a norma vigente sobre avaliação psicológica."}); const j=f.findIndex(x=>x.id==="validade"); f.splice(j,0,{type:"sect",label:"6. Referências"},{id:"refs",label:"Referências bibliográficas e fontes científicas",type:"textarea",req:1}); return f; })(),
+render(d){ return head()+title("Laudo Psicológico")+relBody(d,{laudo:true})+fecho(d)+assin(); },
+check(d){ return relChecks(this,d); }});
+
+D("parecer",{group:"Documentos psicológicos (Res. CFP 06/2019)",title:"Parecer Psicológico",desc:"Responde a uma questão-problema ou a documento questionado. Sem procedimento.",tec:1,proto:1,
+fields:[
+ {type:"sect",label:"1. Identificação"},
+ {id:"pessoa",label:"Pessoa, instituição ou documento objeto do questionamento",type:"text",req:1},
+ ...FSOL,
+ {id:"finalidade",label:"Finalidade",type:"text",req:1},
+ {type:"sect",label:"2. Descrição da demanda"},
+ {id:"demanda",label:"Objetivo da consulta (transcrição) e informações sobre a demanda",type:"textarea",req:1},
+ {type:"sect",label:"3. Análise"},
+ {id:"analise",label:"Discussão da questão, com fundamentos éticos, técnicos e conceituais",type:"textarea",req:1},
+ {type:"sect",label:"4. Conclusão"},
+ {id:"conclusao",label:"Posicionamento sobre a questão",type:"textarea",req:1},
+ {type:"sect",label:"5. Referências"},
+ {id:"refs",label:"Referências",type:"textarea",req:1},
+ FVAL,
+ {id:"ressalva",label:"Incluir ressalva de uso (facultativa)",type:"checkbox"},
+ FDATA],
+render(d){
+  return head()+title("Parecer Psicológico")+`<h2>1. Identificação</h2><p><b>Objeto do questionamento:</b> ${v(d.pessoa,"objeto")}<br><b>Solicitante:</b> ${has(d.solicitanteTipo)?solTxt(d):ph("solicitante")}<br><b>Finalidade:</b> ${v(d.finalidade,"finalidade")}<br><b>Parecerista:</b> ${v(P("nome"),"seu nome")}, ${esc(trat())}, CRP ${v(P("crp"),"CRP")}, ${v(P("titulacao"),"titulação que comprove competência no assunto")}</p>`+
+  `<h2>2. Descrição da demanda</h2>${paras(d.demanda,"demanda")}<h2>3. Análise</h2>${paras(d.analise,"análise")}<h2>4. Conclusão</h2>${paras(d.conclusao,"conclusão")}<h2>5. Referências</h2><div class="refs">${paras(d.refs,"referências (obrigatórias)")}</div>`+
+  ressalva(d,"O uso deste parecer para finalidade diversa da indicada é de responsabilidade de quem o recebe.")+validadeP(d)+fecho(d)+assin(); },
+check(d){ const r=req(this,d); if(!P("titulacao")) r.unshift({level:"erro",msg:"O Parecer exige a titulação que comprove sua competência no assunto (Art. 14). Preencha em Meus dados."}); r.push({level:"aviso",msg:"Lembrete: o parecer não resulta de processo de avaliação ou intervenção. Por isso não tem o item Procedimento."}); return r.concat(noCID(d,["demanda","analise","conclusao"])); }});
+
+D("contrato",{group:"Consultório e contratos",title:"Contrato de Prestação de Serviços Psicológicos",desc:"Honorários, faltas, reajuste, sigilo, LGPD e atendimento on-line.",
+fields:[
+ {type:"sect",label:"Contratante"},
+ {id:"pessoa",label:"Nome do(a) paciente",type:"text",req:1},
+ {id:"cpf",label:"CPF do(a) paciente",type:"text"},
+ {id:"menor",label:"Paciente é menor de idade ou representado(a)",type:"checkbox"},
+ {id:"resp",label:"Nome do(a) responsável legal",type:"text",showIf:d=>d.menor},
+ {id:"rcpf",label:"CPF do(a) responsável",type:"text",showIf:d=>d.menor},
+ {type:"sect",label:"Atendimento"},
+ {id:"modalidade",label:"Modalidade",type:"select",options:["presencial","on-line","híbrida (presencial e on-line)"]},
+ {id:"plataforma",label:"Plataforma do atendimento on-line",type:"text",showIf:d=>d.modalidade&&d.modalidade!=="presencial",hint:"Ex.: Google Meet com link enviado pelo WhatsApp"},
+ {id:"dur",label:"Duração da sessão (minutos)",type:"number",def:"50"},
+ {id:"freq",label:"Frequência",type:"text",def:"semanal",hint:"Ex.: semanal, às quintas-feiras, às 19h"},
+ {type:"sect",label:"Honorários"},
+ {id:"valor",label:"Valor (R$)",type:"text",req:1,hint:"Ex.: 180,00"},
+ {id:"base",label:"Cobrança",type:"select",options:["por sessão","por mês (pacote mensal)"]},
+ {id:"pgto",label:"Forma de pagamento",type:"text",def:"Pix",hint:"Ex.: Pix, transferência ou cartão"},
+ {id:"venc",label:"Vencimento",type:"text",def:"no dia da sessão",hint:"Ex.: até o dia 10 de cada mês"},
+ {id:"aviso",label:"Antecedência mínima para desmarcar sem cobrança (horas)",type:"number",def:"24"},
+ {id:"falta",label:"Falta sem aviso no prazo",type:"select",options:["será cobrada integralmente","será cobrada em 50% do valor","não será cobrada"]},
+ {id:"reaj",label:"Reajuste",type:"text",def:"anualmente, em janeiro, pelo IPCA acumulado ou por valor comunicado com 30 dias de antecedência"},
+ {id:"ferias",label:"Férias e recessos",type:"text",def:"comunicados com, no mínimo, 30 dias de antecedência, sem cobrança no período"},
+ FDATA],
+render(d){
+  const online = d.modalidade && d.modalidade!=="presencial";
+  const fiscal = (P("regime")||"").startsWith("Pessoa jur")?"nota fiscal de serviço eletrônica (NFS-e)":"recibo eletrônico emitido pelo sistema Receita Saúde, da Receita Federal";
+  const contratante = `${v(d.pessoa,"nome do(a) paciente")}${has(d.cpf)?`, CPF ${esc(d.cpf)}`:""}${d.menor?`, neste ato representado(a) por ${v(d.resp,"responsável legal")}${has(d.rcpf)?`, CPF ${esc(d.rcpf)}`:""}`:""}`;
+  const cl=[];
+  cl.push(`<b>Objeto.</b> Prestação de serviços de atendimento psicológico ao(à) CONTRATANTE, na modalidade ${esc(d.modalidade||"presencial")}, conforme o referencial técnico da CONTRATADA(O). Por se tratar de obrigação de meio, não há garantia de resultado específico, e o processo será periodicamente avaliado em conjunto.`);
+  cl.push(`<b>Sessões.</b> As sessões terão duração de ${v(d.dur,"duração")} minutos, com frequência ${v(d.freq,"frequência")}, em dia e horário combinados entre as partes${online?"":P("endereco")?`, no endereço ${esc(P("endereco"))}`:""}. Atrasos do(a) CONTRATANTE não prorrogam o horário de término.`);
+  cl.push(`<b>Honorários.</b> O valor é de R$ ${v(d.valor,"valor")} ${esc(d.base||"por sessão")}, pago por ${v(d.pgto,"forma de pagamento")}, com vencimento ${v(d.venc,"vencimento")}. A CONTRATADA(O) emitirá ${fiscal} referente a cada pagamento.`);
+  cl.push(`<b>Faltas e remarcações.</b> Sessões desmarcadas com antecedência mínima de ${v(d.aviso,"horas")} horas não serão cobradas e poderão ser remarcadas conforme disponibilidade. A ausência sem aviso nesse prazo ${esc(d.falta||"será cobrada integralmente")}, por se tratar de horário reservado. Sessões canceladas pela CONTRATADA(O) serão repostas sem custo.`);
+  cl.push(`<b>Reajuste.</b> Os honorários serão reajustados ${v(d.reaj,"regra de reajuste")}.`);
+  cl.push(`<b>Férias e recessos.</b> Férias e recessos de ambas as partes serão ${v(d.ferias,"regra de férias")}.`);
+  cl.push(`<b>Sigilo.</b> A CONTRATADA(O) guardará sigilo sobre as informações obtidas no atendimento, nos termos do Código de Ética Profissional do Psicólogo. O sigilo só poderá ser relativizado nas hipóteses previstas nesse Código, limitando-se às informações estritamente necessárias.${d.menor?" No atendimento de criança ou adolescente, serão comunicadas aos responsáveis apenas as informações estritamente essenciais para promover medidas em benefício do(a) atendido(a).":""}`);
+  cl.push(`<b>Registros e proteção de dados.</b> Os atendimentos serão registrados em prontuário ou registro documental, guardado pelo prazo mínimo previsto nas normas do Conselho Federal de Psicologia. Os dados pessoais serão tratados para a prestação do serviço de saúde, nos termos da Lei nº 13.709/2018 (LGPD), e o(a) CONTRATANTE poderá exercer os direitos de titular previstos nessa Lei.`);
+  if(online) cl.push(`<b>Atendimento on-line.</b> O atendimento mediado por tecnologias digitais observará a Resolução CFP nº 9/2024. A plataforma será ${v(d.plataforma,"plataforma")}. Cabe ao(à) CONTRATANTE participar de ambiente privado e com conexão adequada. Em caso de queda de conexão, a CONTRATADA(O) tentará restabelecer o contato pelo mesmo meio e, não sendo possível, por telefone. As sessões não serão gravadas por nenhuma das partes sem consentimento expresso e por escrito.`);
+  cl.push(`<b>Encerramento.</b> Qualquer das partes poderá encerrar este contrato a qualquer tempo, preferencialmente com comunicação prévia e sessão de encerramento. A CONTRATADA(O) poderá realizar encaminhamento a outro profissional quando entender tecnicamente pertinente.`);
+  cl.push(`<b>Foro.</b> Fica eleito o foro da comarca de ${v(P("cidade"),"cidade")} para dirimir questões decorrentes deste contrato.`);
+  return head()+title("Contrato de Prestação de Serviços Psicológicos")+
+   `<p><b>CONTRATANTE:</b> ${contratante}.</p><p><b>CONTRATADA(O):</b> ${v(P("nome"),"seu nome")}, ${esc(trat())}, CRP ${v(P("crp"),"CRP")}${P("doc")?`, CPF/CNPJ ${esc(P("doc"))}`:""}${P("endereco")?`, com endereço profissional em ${esc(P("endereco"))}`:""}.</p><p>As partes acima celebram o presente contrato, que se regerá pelas cláusulas a seguir.</p><ol class="cl">${cl.map(c=>`<li>${c}</li>`).join("")}</ol><p>E, por estarem de acordo, assinam em duas vias de igual teor.</p>`+fecho(d)+
+   `<div class="ass2"><div class="ln">${d.menor?v(d.resp,"responsável legal")+"<br>Responsável legal":v(d.pessoa,"paciente")+"<br>CONTRATANTE"}</div><div class="ln">${v(P("nome"),"seu nome")}<br>CONTRATADA(O) — CRP ${v(P("crp"),"CRP")}</div></div>`; },
+check(d){ const r=req(this,d); if(d.menor) r.push({level:"aviso",msg:"Para atendimento não eventual de criança ou adolescente, use também a Autorização de Responsável (Código de Ética, art. 8º)."}); if(!P("regime")) r.push({level:"aviso",msg:"Informe em Meus dados se você recebe como pessoa física ou jurídica. Isso define a cláusula de recibo ou nota fiscal."}); return r; }});
+
+D("tcle",{group:"Consultório e contratos",title:"Termo de Consentimento e Proteção de Dados (LGPD)",desc:"Consentimento informado, tratamento de dados e regras do atendimento on-line.",
+fields:[
+ {id:"pessoa",label:"Nome da pessoa atendida",type:"text",req:1},
+ {id:"resp",label:"Responsável legal (se houver)",type:"text"},
+ {id:"online",label:"Incluir seção de atendimento on-line",type:"checkbox"},
+ {id:"plataforma",label:"Plataforma",type:"text",showIf:d=>d.online},
+ {id:"emerg",label:"Contato de emergência indicado pela pessoa atendida",type:"text",hint:"Nome e telefone. Recomendado no atendimento on-line."},
+ FDATA],
+render(d){
+  let h=head()+title("Termo de Consentimento Livre e Esclarecido e de Tratamento de Dados Pessoais");
+  h+=`<p>Eu, ${v(d.pessoa,"nome da pessoa atendida")}${has(d.resp)?`, representado(a) por ${esc(d.resp)}`:""}, declaro que fui informado(a), de forma clara, sobre a natureza do atendimento psicológico prestado por ${v(P("nome"),"seu nome")}, CRP ${v(P("crp"),"CRP")}, e concordo livremente em participar, sabendo que posso interrompê-lo a qualquer momento.</p>`;
+  h+=`<h2>Sobre o atendimento</h2><p>Fui esclarecido(a) de que o atendimento segue o Código de Ética Profissional do Psicólogo; de que as informações compartilhadas são sigilosas, salvo nas exceções previstas nesse Código; e de que posso fazer perguntas sobre os objetivos, a forma de trabalho e o andamento do processo sempre que desejar.</p>`;
+  h+=`<h2>Sobre meus dados pessoais (LGPD)</h2><p><b>Dados tratados:</b> dados de identificação e contato e informações de saúde registradas durante o atendimento.<br><b>Finalidade:</b> prestar o serviço psicológico, cumprir os deveres de registro documental da profissão e as obrigações fiscais.<br><b>Base legal:</b> tutela da saúde em procedimento realizado por profissional de saúde e cumprimento de obrigação legal ou regulatória (Lei nº 13.709/2018, art. 11, II, "a" e "f").<br><b>Compartilhamento:</b> não haverá compartilhamento com terceiros, salvo obrigação legal, determinação judicial ou autorização expressa minha. Os dados fiscais (nome, CPF e valor) serão informados à Receita Federal ou ao município, conforme a lei exige.<br><b>Guarda:</b> pelo prazo mínimo previsto nas normas do Conselho Federal de Psicologia, com descarte seguro depois disso.<br><b>Meus direitos:</b> confirmar a existência do tratamento, acessar e corrigir meus dados e obter informações sobre seu uso, pelo contato ${v([P("email"),P("telefone")].filter(Boolean).join(" / "),"e-mail ou telefone")}.</p>`;
+  if(d.online) h+=`<h2>Atendimento on-line</h2><p>O atendimento será realizado pela plataforma ${v(d.plataforma,"plataforma")}, conforme a Resolução CFP nº 9/2024. Comprometo-me a participar de local privado, sem a presença de terceiros, e com conexão adequada. Em caso de queda, a profissional ou o profissional tentará retomar o contato pelo mesmo meio ou por telefone. As sessões não serão gravadas por nenhuma das partes sem consentimento expresso e por escrito.${has(d.emerg)?` Indico como contato de emergência: ${esc(d.emerg)}.`:""}</p>`;
+  else if(has(d.emerg)) h+=`<p>Contato de emergência indicado: ${esc(d.emerg)}.</p>`;
+  h+=fecho(d)+`<div class="ass2"><div class="ln">${v(d.resp||d.pessoa,"pessoa atendida")}<br>${has(d.resp)?"Responsável legal":"Pessoa atendida"}</div><div class="ln">${v(P("nome"),"seu nome")}<br>CRP ${v(P("crp"),"CRP")}</div></div>`;
+  return h; },
+check(d){ return req(this,d); }});
+
+D("autorizacao",{group:"Consultório e contratos",title:"Autorização de Responsável (criança/adolescente)",desc:"Autorização de ao menos um responsável para atendimento não eventual.",
+fields:[
+ {id:"pessoa",label:"Nome da criança ou adolescente",type:"text",req:1},
+ {id:"nasc",label:"Data de nascimento",type:"date"},
+ {id:"resp",label:"Nome do(a) responsável",type:"text",req:1},
+ {id:"rcpf",label:"CPF do(a) responsável",type:"text"},
+ {id:"parent",label:"Vínculo",type:"text",def:"mãe",hint:"Ex.: mãe, pai, tutor(a), guardião(ã)"},
+ {id:"modalidade",label:"Modalidade",type:"select",options:["presencial","on-line","híbrida"]},
+ {id:"outroResp",label:"Outro responsável está ciente",type:"select",options:["Sim","Não","Não se aplica"]},
+ FDATA],
+render(d){
+  return head()+title("Autorização para Atendimento Psicológico")+
+  `<p>Eu, ${v(d.resp,"nome do(a) responsável")}${has(d.rcpf)?`, CPF ${esc(d.rcpf)}`:""}, na condição de ${v(d.parent,"vínculo")} de ${v(d.pessoa,"nome da criança ou adolescente")}${has(d.nasc)?`, nascido(a) em ${fmtDateShort(d.nasc)}`:""}, autorizo a realização de atendimento psicológico, na modalidade ${esc(d.modalidade||"presencial")}, por ${v(P("nome"),"seu nome")}, ${esc(trat())}, CRP ${v(P("crp"),"CRP")}.</p>`+
+  `<p>Declaro estar ciente de que o atendimento observa o Código de Ética Profissional do Psicólogo; de que me serão comunicadas apenas as informações estritamente essenciais para promover medidas em benefício da criança ou do adolescente, preservando-se o sigilo do processo; e de que posso solicitar orientações sobre o andamento do atendimento.</p>`+
+  `<p>Outro(a) responsável legal está ciente deste atendimento: <b>${esc(d.outroResp||"Sim")}</b>.</p>`+fecho(d)+
+  `<div class="ass2"><div class="ln">${v(d.resp,"responsável")}<br>Responsável legal</div><div class="ln">${v(P("nome"),"seu nome")}<br>CRP ${v(P("crp"),"CRP")}</div></div>`; },
+check(d){ const r=req(this,d); if(d.outroResp==="Não") r.push({level:"aviso",msg:"Responsável não ciente: o Código de Ética exige autorização de ao menos um responsável. Em contextos de disputa familiar, consulte a orientação do seu CRP."}); return r; }});
+
+D("encaminhamento",{group:"Consultório e contratos",title:"Encaminhamento",desc:"Encaminhamento a outro profissional ou serviço, só com o necessário.",
+fields:[
+ {id:"dest",label:"Destinatário (profissional ou serviço)",type:"text",req:1,hint:"Ex.: Dr(a). Fulano, médico(a) psiquiatra · CAPS II Centro"},
+ {id:"pessoa",label:"Nome da pessoa encaminhada",type:"text",req:1},
+ {id:"motivo",label:"Motivo do encaminhamento",type:"textarea",req:1,rows:3,hint:"Inclua apenas o necessário para a continuidade do cuidado, com consentimento da pessoa."},
+ {id:"consent",label:"A pessoa consentiu com o compartilhamento destas informações",type:"checkbox"},
+ FDATA],
+render(d){ return head()+title("Encaminhamento")+`<p>Ao(À) ${v(d.dest,"destinatário")},</p><p>Encaminho ${v(d.pessoa,"pessoa encaminhada")}, que se encontra em atendimento psicológico sob minha responsabilidade, para avaliação e acompanhamento.</p>${paras(d.motivo,"motivo do encaminhamento")}<p>Coloco-me à disposição para contato profissional pelo ${v([P("telefone"),P("email")].filter(Boolean).join(" / "),"telefone/e-mail")}.</p><p>Atenciosamente,</p>`+fecho(d)+assin(); },
+check(d){ const r=req(this,d); if(!d.consent) r.push({level:"aviso",msg:"Confirme o consentimento da pessoa para compartilhar estas informações."}); return r; }});
+
+D("protocolo",{group:"Entrega e encerramento",title:"Protocolo de Entrega de Documento",desc:"Obrigatório na entrega de documentos psicológicos (Art. 16, §1º).",
+fields:[
+ {id:"docTipo",label:"Documento entregue",type:"select",req:1,options:["Relatório Psicológico","Relatório Multiprofissional","Laudo Psicológico","Parecer Psicológico","Atestado Psicológico","Declaração"]},
+ {id:"docData",label:"Data de emissão do documento",type:"date"},
+ {id:"pessoa",label:"Pessoa a que o documento se refere",type:"text",req:1},
+ {id:"receb",label:"Nome de quem recebe",type:"text",req:1},
+ {id:"recebDoc",label:"Documento de identificação de quem recebe",type:"text",hint:"Ex.: RG 00.000.000-0"},
+ {id:"recebQual",label:"Qualidade de quem recebe",type:"text",def:"a própria pessoa atendida",hint:"Ex.: responsável legal, representante da empresa"},
+ {id:"vias",label:"Número de vias/páginas entregues",type:"text",def:"1 (uma) via"},
+ FDATA],
+render(d){ return head()+title("Protocolo de Entrega de Documento Psicológico")+
+  `<p>Declaro que recebi de ${v(P("nome"),"seu nome")}, ${esc(trat())}, CRP ${v(P("crp"),"CRP")}, o documento <b>${v(d.docTipo,"tipo de documento")}</b>${has(d.docData)?`, emitido em ${fmtDateShort(d.docData)}`:""}, referente a ${v(d.pessoa,"pessoa atendida")}, em ${v(d.vias,"vias")}.</p>`+
+  `<p>Declaro estar ciente de que se trata de documento de caráter sigiloso e assumo a responsabilidade pelo seu uso, que deve se limitar à finalidade indicada, e pela preservação de seu sigilo.</p>`+
+  `<table><tr><th style="width:35%">Recebido por</th><td>${v(d.receb,"nome de quem recebe")}</td></tr><tr><th>Identificação</th><td>${esc(d.recebDoc||"")}&nbsp;</td></tr><tr><th>Qualidade</th><td>${v(d.recebQual,"qualidade")}</td></tr><tr><th>Data da entrega</th><td>${fmtDateShort(d.dataEmissao)}</td></tr></table>`+
+  `<div class="ass2"><div class="ln">${v(d.receb,"quem recebe")}<br>Assinatura de quem recebe</div><div class="ln">${v(P("nome"),"seu nome")}<br>CRP ${v(P("crp"),"CRP")}</div></div><p class="note" style="margin-top:28px">Arquive este protocolo junto ao registro documental.</p>`; },
+check(d){ return req(this,d); }});
+
+D("encerramento",{group:"Entrega e encerramento",title:"Termo de Encerramento do Atendimento",desc:"Registra o fim do processo, o motivo e as orientações.",
+fields:[
+ {id:"pessoa",label:"Nome da pessoa atendida",type:"text",req:1},
+ {id:"inicio",label:"Início do atendimento",type:"date"},
+ {id:"fim",label:"Data do encerramento",type:"date",req:1},
+ {id:"motivo",label:"Motivo",type:"select",options:["alcance dos objetivos acordados (alta)","decisão da pessoa atendida","encaminhamento a outro profissional ou serviço","mudança de cidade ou indisponibilidade","outro"]},
+ {id:"orient",label:"Orientações e encaminhamentos",type:"textarea",rows:3},
+ FDATA],
+render(d){ return head()+title("Termo de Encerramento do Atendimento Psicológico")+
+  `<p>Registra-se o encerramento do atendimento psicológico de ${v(d.pessoa,"pessoa atendida")}, realizado por ${v(P("nome"),"seu nome")}, CRP ${v(P("crp"),"CRP")}, ${has(d.inicio)?`no período de ${fmtDateShort(d.inicio)} a ${fmtDateShort(d.fim)}`:`em ${fmtDateShort(d.fim,"data do encerramento")}`}, motivado por ${esc(d.motivo||"alcance dos objetivos acordados (alta)")}.</p>`+
+  (has(d.orient)?`<h2>Orientações</h2>${paras(d.orient)}`:"")+
+  `<p>A pessoa atendida foi informada de que pode retomar contato caso deseje novo acompanhamento e de que o registro documental será guardado pelo prazo previsto nas normas do Conselho Federal de Psicologia.</p>`+fecho(d)+
+  `<div class="ass2"><div class="ln">${v(d.pessoa,"pessoa atendida")}<br>Ciente</div><div class="ln">${v(P("nome"),"seu nome")}<br>CRP ${v(P("crp"),"CRP")}</div></div>`; },
+check(d){ return req(this,d); }});
+
+D("prontuario",{group:"Prontuário e fichas (para imprimir)",title:"Prontuário: capa e folhas de evolução",desc:"Estrutura de prontuário da Res. CFP 01/2009, com folhas de evolução para imprimir.",
+fields:[
+ {id:"pessoa",label:"Nome da pessoa atendida (ou deixe em branco para imprimir vazio)",type:"text"},
+ {id:"num",label:"Nº do prontuário",type:"text"},
+ {id:"folhas",label:"Quantas folhas de evolução",type:"number",def:"2"}],
+render(d){
+  const n=Math.max(0,Math.min(20,parseInt(d.folhas||"2",10)||0));
+  const L = (t,val)=>`<div class="formline"><b>${t}:</b> ${esc(val||"")}</div>`;
+  let h=head()+title("Prontuário Psicológico")+L("Nome / nome social",d.pessoa)+L("Nº do prontuário",d.num)+L("Data de nascimento","")+L("Contato","")+L("Responsável legal (se houver)","")+L("Início do atendimento","")+
+  `<h2>Avaliação de demanda e definição de objetivos</h2><div class="box" style="min-height:120px"></div><h2>Registro de encaminhamento ou encerramento</h2><div class="box" style="min-height:70px"></div><h2>Documentos produzidos (data, finalidade e destinatário)</h2><table><tr><th>Data</th><th>Documento</th><th>Finalidade</th><th>Destinatário</th></tr>${"<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>".repeat(4)}</table><p class="note" style="margin-top:12px">Guarde neste prontuário as cópias dos documentos produzidos e os documentos recebidos. Resultados da aplicação de instrumentos de avaliação ficam em pasta de acesso exclusivo da(o) psicóloga(o), e não no prontuário.</p>`;
+  for(let i=0;i<n;i++){ h+=`<div class="pb"></div><h1 class="dt" style="font-size:12pt">Registro da evolução — ${esc(d.pessoa||"")} ${has(d.num)?"· Nº "+esc(d.num):""}</h1>`; for(let k=0;k<4;k++) h+=`<div class="box" style="min-height:52mm"><b>Data:</b> ____/____/______ &nbsp; <b>Sessão nº:</b> ______</div>`; }
+  return h; },
+check(){ return [{level:"ok",msg:"Modelo para impressão. Dados de pacientes não são salvos."}]; }});
+
+D("cadastro",{group:"Prontuário e fichas (para imprimir)",title:"Ficha de Cadastro da Pessoa Atendida",desc:"Ficha para preencher no primeiro contato.",
+fields:[{id:"x",label:"Este modelo é para imprimir e preencher à mão",type:"info"}],
+render(){ const L=t=>`<div class="formline"><b>${t}:</b></div>`;
+  return head()+title("Ficha de Cadastro")+["Nome completo","Nome social","Data de nascimento","CPF","Endereço","Telefone / WhatsApp","E-mail","Contato de emergência (nome e telefone)","Responsável legal (se menor de idade)","Como chegou ao atendimento","Modalidade preferida (presencial / on-line)","Dias e horários disponíveis"].map(L).join("")+`<h2>Motivo da busca, em suas palavras</h2><div class="box" style="min-height:60mm"></div><p class="note">Os dados desta ficha são tratados conforme o Termo de Consentimento e de Tratamento de Dados Pessoais.</p><div class="ass"><span class="ln">Assinatura</span></div>`; },
+check(){ return [{level:"ok",msg:"Modelo para impressão."}]; }});
+
+/* ===== exemplos (dados fictícios) ===== */
+const EX = {
+ declaracao:{tipo:"Comparecimento a atendimento",pessoa:"Ana Beatriz Moreira",finalidade:"apresentação ao empregador",modalidade:"presencial",data:today(),hi:"14:00",hf:"14:50"},
+ atestado:{pessoa:"Carlos Eduardo Lima",socio:"38 anos",solicitanteTipo:"a própria pessoa atendida",finalidade:"solicitar afastamento e/ou dispensa",cond:"apresenta, conforme avaliação psicológica realizada, condição emocional que compromete temporariamente o desempenho de suas atividades laborais",periodo:"5 (cinco) dias",validade:"Este atestado tem validade restrita ao período indicado.",ressalva:true},
+ relatorio:{pessoa:"Luísa Fernandes (9 anos)",solicitanteTipo:"responsável legal",finalidade:"subsidiar a escola no planejamento de estratégias de acolhimento",demanda:"A responsável buscou atendimento após relatos da escola sobre dificuldades de interação da criança com os colegas desde a mudança de cidade, em fevereiro de 2026. As informações foram fornecidas pela mãe, pela coordenação pedagógica e pela própria criança.",proc:"Foram realizadas sessões lúdicas individuais, entrevista com a responsável e contato com a coordenação pedagógica, com o objetivo de compreender os fatores envolvidos na adaptação escolar.",ouvidos:"a criança, a mãe e a coordenadora pedagógica",encontros:"10 sessões de 50 minutos, entre agosto e novembro de 2026",ref:"Terapia Cognitivo-Comportamental",analise:"Ao longo do acompanhamento, observou-se ampliação progressiva do repertório de iniciativa social da criança, especialmente em atividades estruturadas em pequenos grupos.",conclusao:"Recomenda-se à escola a manutenção de atividades em pequenos grupos e a continuidade do acompanhamento psicológico.",validade:"Este relatório tem validade de 90 (noventa) dias, considerando a natureza dinâmica do processo.",devolutiva:today()},
+ contrato:{pessoa:"Ana Beatriz Moreira",cpf:"000.000.000-00",modalidade:"híbrida (presencial e on-line)",plataforma:"Google Meet",dur:"50",freq:"semanal",valor:"180,00",base:"por sessão",pgto:"Pix",venc:"no dia da sessão",aviso:"24",falta:"será cobrada integralmente",reaj:"anualmente, em janeiro, pelo IPCA acumulado",ferias:"comunicados com, no mínimo, 30 dias de antecedência, sem cobrança no período"},
+ protocolo:{docTipo:"Relatório Psicológico",docData:today(),pessoa:"Luísa Fernandes",receb:"Renata Fernandes",recebDoc:"RG 00.000.000-0",recebQual:"responsável legal",vias:"1 (uma) via, 2 páginas"},
+};
+EX.relmulti={...EX.relatorio,profs:"Nome da Psicóloga — Psicologia — CRP 00/000000\nNome da Fonoaudióloga — Fonoaudiologia — CRFa 0-00000"};
+EX.laudo={...EX.relatorio,finalidade:"subsidiar decisão sobre apoio pedagógico",instrumentos:"Entrevistas clínicas, observação lúdica e instrumento com parecer favorável no SATEPSI.",refs:"Referência 1 conforme ABNT.\nReferência 2 conforme ABNT."};
+EX.parecer={pessoa:"Laudo psicológico emitido em 10/09/2026",solicitanteTipo:"Poder Judiciário",solicitanteNome:"2ª Vara de Família",finalidade:"responder a quesito sobre a adequação técnica do documento",demanda:"Transcrição do objetivo da consulta.",analise:"Discussão técnica fundamentada.",conclusao:"Posicionamento conclusivo.",refs:"CONSELHO FEDERAL DE PSICOLOGIA. Resolução CFP nº 06/2019.",validade:"Este parecer tem validade de 12 (doze) meses."};
+EX.tcle={pessoa:"Ana Beatriz Moreira",online:true,plataforma:"Google Meet",emerg:"Marcos Moreira (11) 90000-0000"};
+EX.autorizacao={pessoa:"Luísa Fernandes",nasc:"2017-05-12",resp:"Renata Fernandes",rcpf:"000.000.000-00",parent:"mãe",modalidade:"presencial",outroResp:"Sim"};
+EX.encaminhamento={dest:"Serviço de Psiquiatria — Ambulatório Municipal",pessoa:"Carlos Eduardo Lima",motivo:"Solicito avaliação psiquiátrica para complementar o cuidado em curso.",consent:true};
+EX.encerramento={pessoa:"Ana Beatriz Moreira",inicio:"2026-02-03",fim:today(),motivo:"alcance dos objetivos acordados (alta)",orient:"Retomar contato caso deseje novo acompanhamento."};
+EX.prontuario={pessoa:"",num:"",folhas:"2"};
+
+/* ===== estado e renderização ===== */
+let cur=null, data={};
+function isLocked(id){ return EDITION==="demo" && !DEMO_DOCS.includes(id); }
+
+function buildList(){
+  const groups={};
+  Object.values(DOCS).forEach(d=>{(groups[d.group]=groups[d.group]||[]).push(d);});
+  $("#docList").innerHTML = (EDITION==="demo"?`<div class="cta"><b>Você está na versão de demonstração.</b> Aqui você pode gerar a Declaração e a Ficha de Cadastro. A versão completa libera os 14 documentos, com verificador, protocolo de entrega e exportação para Word. <a class="btn acc" href="${BUY_URL}" target="_blank" rel="noopener" style="margin-left:6px">Quero a versão completa</a></div>`:"")+
+  Object.entries(groups).map(([g,list])=>`<div class="group-title">${g}</div><div class="grid">${list.map(d=>`<button class="doccard ${isLocked(d.id)?"locked":""}" data-doc="${d.id}"><b>${d.title}</b><span>${d.desc}</span>${isLocked(d.id)?'<span class="tag">versão completa</span>':""}</button>`).join("")}</div>`).join("");
+  $("#profWarn").hidden = !!(P("nome")&&P("crp"));
+}
+function show(view){ document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+view)); document.querySelectorAll("header nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view||(view==="editor"&&b.dataset.v==="home"))); window.scrollTo(0,0); }
+
+function fieldHTML(f,d,prefix="f"){
+  if(f.type==="sect") return `<div class="sect">${f.label}</div>`;
+  if(f.type==="info") return `<p class="hint">${f.label}</p>`;
+  if(f.showIf && !f.showIf(d)) return "";
+  const val = d[f.id]??"";
+  const lab = `<label for="${prefix}_${f.id}">${f.label}${f.req?' <span class="req">*</span>':""}</label>`;
+  const hint = f.hint?`<div class="hint">${f.hint}</div>`:"";
+  let inp;
+  switch(f.type){
+    case "textarea": inp=`<textarea id="${prefix}_${f.id}" data-f="${f.id}" rows="${f.rows||5}">${esc(val)}</textarea>`; break;
+    case "select": inp=`<select id="${prefix}_${f.id}" data-f="${f.id}">${f.options.map(o=>`<option ${o===val?"selected":""}>${esc(o)}</option>`).join("")}</select>`; break;
+    case "checkbox": return `<div class="field chk"><label><input type="checkbox" id="${prefix}_${f.id}" data-f="${f.id}" ${val?"checked":""}> ${f.label}</label>${hint}</div>`;
+    case "file": inp=`<input type="file" id="${prefix}_${f.id}" data-f="${f.id}" accept="image/*">${val?` <button type="button" class="btn ghost" id="rmLogo" style="padding:4px 10px">remover logo</button>`:""}`; break;
+    default: inp=`<input type="${f.type}" id="${prefix}_${f.id}" data-f="${f.id}" value="${esc(val)}">`;
+  }
+  return `<div class="field">${lab}${inp}${hint}</div>`;
+}
+
+function openDoc(id){
+  if(isLocked(id)){ show("home"); toast("Documento disponível na versão completa."); window.open(BUY_URL,"_blank"); return; }
+  cur=DOCS[id]; data={};
+  cur.fields.forEach(f=>{ if(f.def!==undefined) data[f.id]= typeof f.def==="function"?f.def():f.def; else if(f.type==="select") data[f.id]=f.options[0]; });
+  $("#bProto").hidden=!cur.proto;
+  renderForm(); renderDoc(); show("editor");
+}
+function renderForm(){
+  $("#form").innerHTML = `<button class="btn ghost noprint" id="back" style="margin-bottom:10px">← Documentos</button><h2>${cur.title}</h2>`+cur.fields.map(f=>fieldHTML(f,data)).join("")+`<p class="hint" style="font-size:12px;color:var(--muted)">Os dados deste formulário ficam só na memória desta aba e são apagados ao fechá-la.</p>`;
+  $("#back").onclick=()=>{ show("home"); };
+}
+function readField(el){ data[el.dataset.f] = el.type==="checkbox"?el.checked:el.value; }
+function renderDoc(){
+  const sh=$("#sheet"); sh.className="sheet"+(cur.tec?" tec":""); sh.innerHTML=cur.render(data);
+  const res=cur.check(data);
+  const errs=res.filter(r=>r.level==="erro").length, avs=res.filter(r=>r.level==="aviso").length;
+  let html=res.map(r=>`<div class="chkmsg ${r.level}">${r.level==="erro"?"⛔ ":r.level==="aviso"?"⚠️ ":"✓ "}${r.msg}</div>`).join("");
+  if(!errs && !res.some(r=>r.msg.startsWith("Campo"))) html=`<div class="chkmsg ok">✓ Estrutura conferida conforme a norma. Revise o conteúdo técnico antes de assinar.</div>`+html;
+  $("#checks").innerHTML=html;
+}
+document.addEventListener("input",e=>{ if(e.target.closest("#form") && e.target.dataset.f){ readField(e.target); renderDoc(); }});
+document.addEventListener("change",e=>{ if(e.target.closest("#form") && e.target.dataset.f){ readField(e.target);
+  if(cur.fields.some(f=>f.showIf)){ const id=e.target.id; renderForm(); const el=document.getElementById(id); if(el) el.focus(); }
+  renderDoc(); }});
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-doc]"); if(c){ openDoc(c.dataset.doc); return; }
+  const nv=e.target.closest("header nav button"); if(nv){ show(nv.dataset.v); return; }
+  const g=e.target.closest("[data-go]"); if(g){ e.preventDefault(); show(g.dataset.go); }
+});
+
+/* toolbar */
+$("#bPrint").onclick=()=>{ const t=document.title; document.title=(cur.title+" - "+(data.pessoa||"")).trim(); window.print(); document.title=t; };
+$("#bCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText($("#sheet").innerText); toast("Texto copiado."); }catch(e){ toast("Não foi possível copiar neste navegador."); } };
+$("#bWord").onclick=()=>{
+  const css=`body{font-family:Georgia,'Times New Roman',serif;font-size:12pt;line-height:1.5}h1{text-align:center;font-size:14pt;text-transform:uppercase}h2{font-size:12pt;text-transform:uppercase}p{text-align:justify}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:5px}.dh{border-bottom:1.5pt solid #333;margin-bottom:16pt}.n{font-size:14pt;font-weight:bold}.ass,.fecho{margin-top:28pt}.ass{text-align:center}mark{background:#fff1b8}`;
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:21cm 29.7cm;margin:2cm}${css}</style></head><body>${$("#sheet").innerHTML.replace(/<img[^>]*>/g,"")}</body></html>`;
+  const blob=new Blob(["﻿"+html],{type:"application/msword"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=(cur.title+(data.pessoa?" - "+data.pessoa:"")).replace(/[\\/:*?"<>|]/g,"")+".doc"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$("#bEx").onclick=()=>{ Object.assign(data,EX[cur.id]||{}); renderForm(); renderDoc(); toast("Exemplo com dados fictícios."); };
+$("#bClear").onclick=()=>{ openDoc(cur.id); };
+$("#bProto").onclick=()=>{ const from={docTipo:cur.title,docData:data.dataEmissao,pessoa:data.pessoa}; if(isLocked("protocolo")) return openDoc("protocolo"); openDoc("protocolo"); Object.assign(data,from); renderForm(); renderDoc(); };
+window.addEventListener("beforeunload",e=>{ if(cur && Object.values(data).some(x=>typeof x==="string"&&x.length>40)){ e.preventDefault(); e.returnValue=""; }});
+
+/* ===== Meus dados ===== */
+function renderProf(){ $("#profForm").innerHTML=PROF_FIELDS.map(f=>fieldHTML(f,PROF,"p")).join("");
+  const lg=$("#p_logo"); lg.onchange=()=>{ const file=lg.files[0]; if(!file) return; if(file.size>400000){ toast("Use uma imagem de até 400 KB."); return; } const r=new FileReader(); r.onload=()=>{ PROF.logo=r.result; saveProf(false); renderProf(); }; r.readAsDataURL(file); };
+  const rm=$("#rmLogo"); if(rm) rm.onclick=()=>{ delete PROF.logo; saveProf(false); renderProf(); };
+}
+function saveProf(msg=true){ document.querySelectorAll("#profForm [data-f]").forEach(el=>{ if(el.type!=="file") PROF[el.dataset.f]=el.value.trim(); });
+  try{ localStorage.setItem(PROF_KEY,JSON.stringify(PROF)); }catch(e){ toast("Não foi possível salvar neste navegador."); return; }
+  buildList(); if(msg) toast("Dados salvos."); }
+$("#saveProf").onclick=()=>saveProf();
+$("#expProf").onclick=()=>{ saveProf(false); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(PROF,null,1)],{type:"application/json"})); a.download="documentapsi-meus-dados.json"; a.click(); };
+$("#impProf").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ PROF=JSON.parse(r.result); localStorage.setItem(PROF_KEY,JSON.stringify(PROF)); renderProf(); buildList(); toast("Backup importado."); }catch(err){ toast("Arquivo inválido."); } }; r.readAsText(f); };
+
+/* ===== Calculadora ===== */
+const CF=[
+ {id:"renda",label:"Renda líquida que você quer por mês (R$)",type:"number",def:"6000"},
+ {id:"custos",label:"Custos fixos mensais (R$)",type:"number",def:"1200",hint:"Sala, plataformas, supervisão, anuidade do CRP dividida por 12, contador, internet, previdência."},
+ {id:"imp",label:"Impostos sobre o faturamento (%)",type:"number",def:"15",hint:"Estimativa. Peça a alíquota real à sua contabilidade."},
+ {id:"taxas",label:"Taxas de recebimento (%)",type:"number",def:"1",hint:"Maquininha, cartão, plataforma."},
+ {id:"sess",label:"Sessões atendidas por semana",type:"number",def:"20"},
+ {id:"sem",label:"Semanas trabalhadas por ano",type:"number",def:"44",hint:"52 menos férias, feriados e recessos."},
+ {id:"faltas",label:"Faltas não cobradas (%)",type:"number",def:"8"}];
+const CD={}; CF.forEach(f=>CD[f.id]=f.def);
+function renderCalc(){ $("#calcForm").innerHTML=CF.map(f=>fieldHTML(f,CD,"c")).join(""); calc(); }
+function calc(){ const n=k=>parseFloat(String(CD[k]).replace(",","."))||0;
+  const sessMes=n("sess")*n("sem")/12*(1-n("faltas")/100);
+  const liq=1-(n("imp")+n("taxas"))/100;
+  const preco=(n("renda")+n("custos"))/(sessMes*liq);
+  const fat=preco*sessMes;
+  $("#kPreco").textContent= (sessMes>0&&liq>0)?brl(preco):"—";
+  $("#calcTbl").innerHTML=`<tr><td>Sessões pagas por mês (média)</td><td>${sessMes.toFixed(1).replace(".",",")}</td></tr><tr><td>Faturamento mensal necessário</td><td>${brl(fat)}</td></tr><tr><td>Impostos e taxas estimados</td><td>${brl(fat*(1-liq))}</td></tr><tr><td>Custos fixos</td><td>${brl(n("custos"))}</td></tr><tr><td><b>Sobra para você</b></td><td><b>${brl(n("renda"))}</b></td></tr><tr><td>Preço mínimo para cobrir só os custos</td><td>${brl(n("custos")/(sessMes*liq))}</td></tr><tr><td>Com 10% de margem de segurança</td><td>${brl(preco*1.1)}</td></tr>`; }
+document.addEventListener("input",e=>{ if(e.target.closest("#calcForm")){ CD[e.target.dataset.f]=e.target.value; calc(); }});
+
+/* ===== Guia ===== */
+const GUIA=[
+ ["Declaração × Atestado: qual usar?","<p>A <b>declaração</b> registra fatos objetivos, como comparecimento, acompanhamento, dias e horários. Ela <b>não pode</b> conter sintomas, situações ou estados psicológicos. Se a finalidade exige informar uma condição psicológica (por exemplo, justificar afastamento), o documento correto é o <b>atestado psicológico</b>, que precisa se fundamentar em avaliação e no registro documental.</p>"],
+ ["Atestado Psicológico","<ul><li>Atesta só o que foi verificado e o que está dentro da competência profissional.</li><li>Texto corrido, sem parágrafos. Se houver espaços, eles devem ser preenchidos com traços. O Documenta Psi já faz isso.</li><li>CID ou outra classificação é facultativo e só quando justificado. A Res. 06/2019 só prevê CID neste documento.</li><li>O CRP pode pedir a fundamentação técnica em até 5 anos.</li></ul>"],
+ ["Relatório × Laudo × Parecer","<p><b>Relatório</b>: comunica a atuação profissional e não tem finalidade diagnóstica. 5 itens: identificação, demanda, procedimento, análise e conclusão.<br><b>Laudo</b>: resultado de <b>avaliação psicológica</b>. Tem os mesmos itens mais <b>referências</b>, que são obrigatórias, e pode trazer diagnóstico, prognóstico e hipótese diagnóstica.<br><b>Parecer</b>: responde a uma questão-problema ou analisa documento questionado. <b>Não tem procedimento</b>, porque não vem de avaliação ou intervenção. Exige referências e a titulação do autor.</p>"],
+ ["Itens que todo documento técnico precisa ter","<ul><li>Laudas numeradas, rubrica da primeira até a penúltima e assinatura na última. Ao imprimir pelo Chrome ou pelo Edge, o Documenta Psi numera as páginas e cria o campo de rubrica.</li><li>Local, data, nome completo ou social e inscrição no CRP.</li><li>Prazo de validade do conteúdo no <b>último parágrafo</b> (Art. 17).</li><li>Linguagem formal, impessoal e em terceira pessoa, sem transcrever sessões.</li></ul>"],
+ ["Entrevista devolutiva e protocolo de entrega","<p>Relatório e laudo exigem <b>ao menos uma entrevista devolutiva</b>. Se não for possível, registre o motivo. Na entrega de qualquer documento, faça um <b>protocolo de entrega</b> assinado por quem recebe, assumindo a responsabilidade pelo uso e pelo sigilo. Use o botão “Gerar protocolo de entrega” no editor.</p>"],
+ ["Guarda dos documentos","<p>A Res. CFP 06/2019 e a Res. CFP 01/2009 fixam a guarda mínima de <b>5 anos</b> para os documentos e o material que os fundamentou, em meio físico ou digital. Esse prazo pode ser ampliado por lei, por ordem judicial ou em casos específicos. Alguns Conselhos Regionais orientam prazos maiores para prontuários com base na Lei nº 13.787/2018. Confirme a orientação do seu CRP. Depois do prazo, o descarte deve impedir qualquer leitura.</p>"],
+ ["Recibo: Receita Saúde ou nota fiscal","<p>Desde 1º de janeiro de 2025, psicólogas(os) que atendem como <b>pessoa física</b> e recebem de pacientes pessoa física emitem o recibo pelo <b>Receita Saúde</b>, da Receita Federal. Recibo em papel não vale mais para dedução no IR. Quem atende por <b>CNPJ</b> emite <b>NFS-e</b>. Por isso o Documenta Psi não gera recibo: ele seria inválido para fins fiscais. O contrato já traz a cláusula correta para o seu caso.</p>"],
+ ["Atendimento on-line","<p>O atendimento mediado por tecnologias digitais é regulamentado pela <b>Resolução CFP nº 9/2024</b>, que revogou a 11/2018 e a 04/2020. Modelos que ainda citam essas resoluções estão desatualizados. Use o Termo de Consentimento com a seção on-line ativada.</p>"],
+ ["Crianças e adolescentes","<p>Para atendimento não eventual de criança, adolescente ou interdito, o Código de Ética exige a autorização de <b>ao menos um</b> responsável. Aos responsáveis, comunique apenas o estritamente essencial para promover medidas em benefício da pessoa atendida.</p>"],
+ ["Normas de referência","<ul><li>Resolução CFP nº 06/2019: elaboração de documentos escritos.</li><li>Resolução CFP nº 01/2009: registro documental e prontuário.</li><li>Resolução CFP nº 9/2024: atendimento mediado por TDIC.</li><li>Código de Ética Profissional do Psicólogo (Res. CFP 10/2005).</li><li>Lei nº 13.709/2018 (LGPD).</li><li>Instrução Normativa RFB nº 2.240/2024 (Receita Saúde).</li></ul><p>Os textos integrais estão no site do CFP (site.cfp.org.br).</p>"]
+];
+$("#guia").innerHTML=GUIA.map(([t,b],i)=>`<details ${i===0?"open":""}><summary>${t}</summary>${b}</details>`).join("");
+
+/* ===== início ===== */
+if(EDITION==="demo"){ $("#demoBadge").hidden=false; }
+buildList(); renderProf(); renderCalc();
+</script>
+</body>
+</html>
